@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Reverse Word Challenge – Practice reversing text or play the timed word-reverse game. Sharpen your skills!" />
+  <title>Reverse Word Challenge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SVG gradient definition for progress ring -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#8b5cf6" />
+        <stop offset="100%" stop-color="#06b6d4" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app-container">
+
+    <!-- ========== HEADER ========== -->
+    <header class="app-header">
+      <span class="logo-icon">🔄</span>
+      <h1>Reverse Word Challenge</h1>
+      <p>Flip words, sharpen your brain</p>
+    </header>
+
+    <!-- ========== SCREEN: MODE SELECT ========== -->
+    <section id="screen-mode" class="screen active">
+      <div class="mode-grid">
+
+        <div class="mode-card" id="btn-practice-mode" tabindex="0" role="button" aria-label="Practice Mode">
+          <span class="mode-icon">📝</span>
+          <h3>Practice</h3>
+          <p>Paste or use sample text and see it reversed instantly</p>
+        </div>
+
+        <div class="mode-card" id="btn-game-mode" tabindex="0" role="button" aria-label="Game Mode">
+          <span class="mode-icon">🎮</span>
+          <h3>Game</h3>
+          <p>Reverse words against the clock and rack up your score</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== SCREEN: PRACTICE ========== -->
+    <section id="screen-practice" class="screen">
+      <button class="back-btn" id="practice-back">← Back</button>
+
+      <div class="card">
+        <h2 class="section-title">Practice Mode</h2>
+        <p class="section-subtitle">Enter your own text or use the sample below</p>
+
+        <div class="input-group stacked">
+          <textarea id="practice-input" class="text-input" placeholder="Type or paste text here..." rows="4"></textarea>
+        </div>
+
+        <div class="btn-group" style="margin-top:0;margin-bottom:20px">
+          <button class="btn btn-primary" id="btn-reverse-practice">Reverse It ✨</button>
+          <button class="btn btn-secondary btn-small" id="btn-sample-text">Load Sample</button>
+          <button class="btn btn-secondary btn-small" id="btn-clear-practice">Clear</button>
+        </div>
+
+        <div class="practice-text-box" id="original-text-box" style="display:none">
+          <span class="label">Original</span>
+          <div id="original-text-content"></div>
+        </div>
+
+        <div class="reversed-text-box" id="reversed-text-box" style="display:none">
+          <span class="label">Reversed</span>
+          <div id="reversed-text-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN: GAME SUB-MODE ========== -->
+    <section id="screen-game-select" class="screen">
+      <button class="back-btn" id="game-select-back">← Back</button>
+
+      <div class="card">
+        <h2 class="section-title">Choose Game Type</h2>
+
+        <div class="sub-mode-grid">
+          <button class="sub-mode-btn selected" id="sub-normal" data-mode="normal">
+            <span class="sub-icon">🧩</span>
+            Normal
+          </button>
+          <button class="sub-mode-btn" id="sub-timer" data-mode="timer">
+            <span class="sub-icon">⏱️</span>
+            Timer
+          </button>
+        </div>
+
+        <h2 class="section-title" style="font-size:1rem;margin-top:8px">Difficulty</h2>
+        <div class="difficulty-row">
+          <button class="diff-btn active" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="medium">Medium</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-start-game">Start Game 🚀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN: GAME PLAY ========== -->
+    <section id="screen-game" class="screen">
+      <button class="back-btn" id="game-back">← Quit</button>
+
+      <div class="card">
+        <!-- Timer bar (visible only in timer mode) -->
+        <div class="timer-bar-container" id="timer-bar-container" style="display:none">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+          <div class="stat-item">
+            <div class="stat-value green" id="stat-correct">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value red" id="stat-wrong">0</div>
+            <div class="stat-label">Wrong</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value amber" id="stat-streak">0</div>
+            <div class="stat-label">Streak 🔥</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-round">1</div>
+            <div class="stat-label">Round</div>
+          </div>
+        </div>
+
+        <!-- Word display -->
+        <div class="game-word-display">
+          <div class="word-label">Reverse this word</div>
+          <div class="the-word" id="game-current-word">loading</div>
+        </div>
+
+        <!-- Answer input -->
+        <div class="input-group">
+          <input type="text" class="text-input game-answer-input" id="game-answer" placeholder="Type reversed word..." autocomplete="off" spellcheck="false" />
+          <button class="btn btn-primary" id="btn-check-answer">Check</button>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback" id="game-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN: GAME OVER ========== -->
+    <section id="screen-gameover" class="screen">
+      <div class="card" style="text-align:center">
+        <span style="font-size:56px;display:block;margin-bottom:16px">🏆</span>
+        <h2 class="section-title">Game Over!</h2>
+
+        <div class="progress-ring-container">
+          <div class="progress-ring">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle class="ring-bg" cx="40" cy="40" r="34" />
+              <circle class="ring-fill" id="accuracy-ring" cx="40" cy="40" r="34"
+                stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+            </svg>
+            <div class="ring-text" id="accuracy-text">0%</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Accuracy</div>
+          </div>
+        </div>
+
+        <div class="game-over-stats">
+          <div class="game-over-stat">
+            <div class="label">Correct</div>
+            <div class="value" id="go-correct" style="color:var(--accent-green)">0</div>
+          </div>
+          <div class="game-over-stat">
+            <div class="label">Wrong</div>
+            <div class="value" id="go-wrong" style="color:var(--accent-red)">0</div>
+          </div>
+          <div class="game-over-stat">
+            <div class="label">Best Streak</div>
+            <div class="value" id="go-streak" style="color:var(--accent-amber)">0</div>
+          </div>
+          <div class="game-over-stat">
+            <div class="label">Total Rounds</div>
+            <div class="value" id="go-rounds" style="color:var(--accent-purple)">0</div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-play-again">Play Again 🔁</button>
+          <button class="btn btn-secondary" id="btn-go-home">Home</button>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /app-container -->
+
+  <!-- ========== SCRIPTS ========== -->
+  <!-- Your original reverse logic — NOT modified -->
+  <script src="reverseString.js"></script>
+
+  <script>
+    /* ================================================
+       APP LOGIC — uses reverseString() from reverseString.js
+       ================================================ */
+
+    // ---- Word bank for the game ----
+    const wordBank = {
+      easy:   ["cat","dog","sun","moon","fish","tree","book","star","bird","rain","snow","leaf","fire","wind","ship","frog","lamp","door","cake","milk","king","ring","bell","nest","home","love","dark","wave","gold","blue"],
+      medium: ["education","computer","mountain","elephant","dinosaur","baseball","football","swimming","birthday","children","language","sandwich","triangle","umbrella","keyboard","calendar","backpack","hospital","building","mushroom","platform","railroad","engineer","magazine","nitrogen","darkness","solution","customer","powerful"],
+      hard:   ["constellation","extraordinary","psychological","communication","international","understanding","entertainment","revolutionary","environmental","philosophical","uncomfortable","discrimination","demonstration","pronunciation","accomplishment","approximately","comprehensive","perpendicular","responsibility","infrastructure"]
+    };
+
+    // ---- Sample text for practice mode (40-50 words) ----
+    const sampleText = "The quick brown fox jumps over the lazy dog near the riverbank. Sunlight dances on the gentle waves while birds sing melodies from the tall oak trees. A cool breeze carries the sweet scent of wildflowers across the meadow, painting a picture of peaceful serenity in this quiet countryside.";
+
+    // ---- State ----
+    let gameState = {
+      mode: "normal",        // "normal" or "timer"
+      difficulty: "easy",
+      correct: 0,
+      wrong: 0,
+      streak: 0,
+      bestStreak: 0,
+      round: 1,
+      totalRounds: 10,
+      currentWord: "",
+      timerInterval: null,
+      timeLeft: 0,
+      maxTime: 10           // seconds for timer mode
+    };
+
+    // ---- DOM refs ----
+    const screens = {
+      mode:       document.getElementById("screen-mode"),
+      practice:   document.getElementById("screen-practice"),
+      gameSelect: document.getElementById("screen-game-select"),
+      game:       document.getElementById("screen-game"),
+      gameOver:   document.getElementById("screen-gameover")
+    };
+
+    // ---- Show / hide screens ----
+    function showScreen(key) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[key].classList.add("active");
+    }
+
+    // ================================================================
+    //  MODE SELECTION
+    // ================================================================
+    document.getElementById("btn-practice-mode").addEventListener("click", () => showScreen("practice"));
+    document.getElementById("btn-game-mode").addEventListener("click", () => showScreen("gameSelect"));
+
+    // ================================================================
+    //  PRACTICE MODE
+    // ================================================================
+    document.getElementById("practice-back").addEventListener("click", () => showScreen("mode"));
+
+    document.getElementById("btn-sample-text").addEventListener("click", () => {
+      document.getElementById("practice-input").value = sampleText;
+    });
+
+    document.getElementById("btn-clear-practice").addEventListener("click", () => {
+      document.getElementById("practice-input").value = "";
+      document.getElementById("original-text-box").style.display = "none";
+      document.getElementById("reversed-text-box").style.display = "none";
+    });
+
+    document.getElementById("btn-reverse-practice").addEventListener("click", () => {
+      const input = document.getElementById("practice-input").value.trim();
+      if (!input) return;
+
+      // Use YOUR reverseString function
+      const reversed = reverseString(input);
+
+      document.getElementById("original-text-content").textContent = input;
+      document.getElementById("reversed-text-content").textContent = reversed;
+      document.getElementById("original-text-box").style.display = "block";
+      document.getElementById("reversed-text-box").style.display = "block";
+    });
+
+    // ================================================================
+    //  GAME – SUB-MODE & DIFFICULTY SELECTION
+    // ================================================================
+    document.getElementById("game-select-back").addEventListener("click", () => showScreen("mode"));
+
+    // Sub-mode buttons
+    document.querySelectorAll(".sub-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sub-mode-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        gameState.mode = btn.dataset.mode;
+      });
+    });
+
+    // Difficulty buttons
+    document.querySelectorAll(".diff-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        gameState.difficulty = btn.dataset.diff;
+      });
+    });
+
+    // ================================================================
+    //  GAME PLAY
+    // ================================================================
+    const totalRoundsMap = { easy: 10, medium: 8, hard: 6 };
+    const timerMap       = { easy: 12, medium: 8, hard: 5 };
+
+    document.getElementById("btn-start-game").addEventListener("click", startGame);
+
+    function startGame() {
+      gameState.correct = 0;
+      gameState.wrong = 0;
+      gameState.streak = 0;
+      gameState.bestStreak = 0;
+      gameState.round = 1;
+      gameState.totalRounds = totalRoundsMap[gameState.difficulty];
+      gameState.maxTime = timerMap[gameState.difficulty];
+      clearInterval(gameState.timerInterval);
+
+      showScreen("game");
+      updateStats();
+      nextWord();
+
+      // Show/hide timer bar
+      document.getElementById("timer-bar-container").style.display =
+        gameState.mode === "timer" ? "block" : "none";
+    }
+
+    function pickRandomWord() {
+      const pool = wordBank[gameState.difficulty];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function nextWord() {
+      gameState.currentWord = pickRandomWord();
+      document.getElementById("game-current-word").textContent = gameState.currentWord;
+      document.getElementById("game-answer").value = "";
+      document.getElementById("game-feedback").className = "feedback";
+      document.getElementById("game-feedback").textContent = "";
+      document.getElementById("game-answer").focus();
+
+      // Re-trigger pop animation
+      const wordEl = document.getElementById("game-current-word");
+      wordEl.style.animation = "none";
+      void wordEl.offsetWidth;
+      wordEl.style.animation = "";
+
+      if (gameState.mode === "timer") startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(gameState.timerInterval);
+      gameState.timeLeft = gameState.maxTime * 10; // tenths of a second
+      const bar = document.getElementById("timer-bar");
+      bar.style.width = "100%";
+      bar.className = "timer-bar";
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft--;
+        const pct = (gameState.timeLeft / (gameState.maxTime * 10)) * 100;
+        bar.style.width = pct + "%";
+
+        if (pct < 25) bar.className = "timer-bar danger";
+        else if (pct < 50) bar.className = "timer-bar warning";
+        else bar.className = "timer-bar";
+
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          handleWrong("⏰ Time's up!");
+        }
+      }, 100);
+    }
+
+    function checkAnswer() {
+      const answer = document.getElementById("game-answer").value.trim().toLowerCase();
+      if (!answer) return;
+
+      clearInterval(gameState.timerInterval);
+
+      // Use YOUR reverseString function
+      const correct = reverseString(gameState.currentWord).toLowerCase();
+
+      if (answer === correct) {
+        handleCorrect();
+      } else {
+        handleWrong(`❌ Wrong! Correct: <strong>${correct}</strong>`);
+      }
+    }
+
+    function handleCorrect() {
+      gameState.correct++;
+      gameState.streak++;
+      if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+
+      const fb = document.getElementById("game-feedback");
+      fb.className = "feedback correct";
+      fb.innerHTML = `✅ Correct! ${gameState.streak >= 3 ? '<span class="streak-badge">🔥 ' + gameState.streak + ' streak!</span>' : ''}`;
+
+      if (gameState.streak >= 5) launchConfetti();
+
+      updateStats();
+      advanceRound();
+    }
+
+    function handleWrong(msg) {
+      gameState.wrong++;
+      gameState.streak = 0;
+
+      const fb = document.getElementById("game-feedback");
+      fb.className = "feedback wrong";
+      fb.innerHTML = msg;
+
+      updateStats();
+      advanceRound();
+    }
+
+    function advanceRound() {
+      gameState.round++;
+      if (gameState.round > gameState.totalRounds) {
+        setTimeout(showGameOver, 1200);
+      } else {
+        setTimeout(nextWord, 1200);
+      }
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("stat-correct").textContent = gameState.correct;
+      document.getElementById("stat-wrong").textContent = gameState.wrong;
+      document.getElementById("stat-streak").textContent = gameState.streak;
+      document.getElementById("stat-round").textContent =
+        Math.min(gameState.round, gameState.totalRounds) + "/" + gameState.totalRounds;
+    }
+
+    // Check button
+    document.getElementById("btn-check-answer").addEventListener("click", checkAnswer);
+
+    // Enter key
+    document.getElementById("game-answer").addEventListener("keydown", e => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    // Quit
+    document.getElementById("game-back").addEventListener("click", () => {
+      clearInterval(gameState.timerInterval);
+      showScreen("mode");
+    });
+
+    // ================================================================
+    //  GAME OVER
+    // ================================================================
+    function showGameOver() {
+      clearInterval(gameState.timerInterval);
+      showScreen("gameOver");
+
+      const total = gameState.correct + gameState.wrong;
+      const accuracy = total > 0 ? Math.round((gameState.correct / total) * 100) : 0;
+
+      document.getElementById("go-correct").textContent = gameState.correct;
+      document.getElementById("go-wrong").textContent = gameState.wrong;
+      document.getElementById("go-streak").textContent = gameState.bestStreak;
+      document.getElementById("go-rounds").textContent = total;
+      document.getElementById("accuracy-text").textContent = accuracy + "%";
+
+      // Animate ring
+      const ring = document.getElementById("accuracy-ring");
+      const circumference = 2 * Math.PI * 34; // r=34
+      const offset = circumference - (accuracy / 100) * circumference;
+      setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+      if (accuracy >= 80) launchConfetti();
+    }
+
+    document.getElementById("btn-play-again").addEventListener("click", startGame);
+    document.getElementById("btn-go-home").addEventListener("click", () => {
+      // Reset ring
+      document.getElementById("accuracy-ring").style.strokeDashoffset = 213.6;
+      showScreen("mode");
+    });
+
+    // ================================================================
+    //  CONFETTI
+    // ================================================================
+    function launchConfetti() {
+      const container = document.createElement("div");
+      container.className = "confetti-container";
+      document.body.appendChild(container);
+
+      const colors = ["#8b5cf6","#3b82f6","#06b6d4","#10b981","#f59e0b","#ef4444","#ec4899"];
+      for (let i = 0; i < 60; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.8 + "s";
+        piece.style.width = (4 + Math.random() * 8) + "px";
+        piece.style.height = (4 + Math.random() * 8) + "px";
+        container.appendChild(piece);
+      }
+
+      setTimeout(() => container.remove(), 3500);
+    }
+
+    // ================================================================
+    //  KEYBOARD NAVIGATION FOR MODE CARDS
+    // ================================================================
+    document.querySelectorAll(".mode-card").forEach(card => {
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
+      });
+    });
+
+  </script>
+
+</body>
+</html>
